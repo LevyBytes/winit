@@ -384,6 +384,15 @@ impl<T: 'static> EventLoop<T> {
                     MotionAction::Up | MotionAction::PointerUp => Some(event::TouchPhase::Ended),
                     MotionAction::Move => Some(event::TouchPhase::Moved),
                     MotionAction::Cancel => Some(event::TouchPhase::Cancelled),
+                    // Hover events left unhandled, so Android gives them to the activity's view:
+                    // a screen reader's explore by touch arrives as hover events, which the
+                    // view's accessibility delegate answers.
+                    MotionAction::HoverEnter
+                    | MotionAction::HoverMove
+                    | MotionAction::HoverExit => {
+                        input_status = InputStatus::Unhandled;
+                        None
+                    },
                     _ => {
                         None // TODO mouse events
                     },
